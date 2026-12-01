@@ -10,6 +10,8 @@ const ALUR_ADMIN = [
   { nomor: '03', teks: 'Kelola data dan kode akses siswa' },
 ];
 
+export const instant = false;
+
 export default async function LoginAdminPage() {
   const isAdmin = await getAdminSession();
   if (isAdmin) {

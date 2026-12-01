@@ -1,20 +1,23 @@
-'use client';
+"use client";
 
-import { useActionState } from 'react';
-import { Check } from 'lucide-react';
-import { tinjauJurnal } from '@/app/admin/actions';
-import type { FormActionState, JurnalDenganSiswa } from '@/lib/types';
-import { formatTanggalIndonesia } from '@/lib/validation';
-import { StatusBadge } from '@/components/StatusBadge';
+import { useActionState } from "react";
+import { Check } from "lucide-react";
+import { tinjauJurnal } from "@/app/admin/actions";
+import type { FormActionState, JurnalDenganSiswa } from "@/lib/types";
+import { formatTanggalIndonesia } from "@/lib/validation";
+import { StatusBadge } from "@/components/Status";
 
-const initialState: FormActionState<'catatan'> = {};
+const initialState: FormActionState<"catatan"> = {};
 
 export function TinjauJurnalPanel({
   jurnal,
 }: {
   jurnal: JurnalDenganSiswa | null;
 }) {
-  const [state, formAction, isPending] = useActionState(tinjauJurnal, initialState);
+  const [state, formAction, isPending] = useActionState(
+    tinjauJurnal,
+    initialState,
+  );
 
   if (!jurnal) {
     return (
@@ -36,8 +39,8 @@ export function TinjauJurnalPanel({
             {jurnal.siswa.nama} • {jurnal.siswa.kelas}
           </p>
           <p className="text-xs text-slate-500 mt-0.5">
-            {formatTanggalIndonesia(jurnal.tanggal, 'short')} / {jurnal.durasi_jam} jam /{' '}
-            {jurnal.siswa.tempat_pkl}
+            {formatTanggalIndonesia(jurnal.tanggal, "short")} /{" "}
+            {jurnal.durasi_jam} jam / {jurnal.siswa.tempat_pkl}
           </p>
         </div>
         <StatusBadge status={jurnal.status} />
@@ -47,9 +50,14 @@ export function TinjauJurnalPanel({
         <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           Kegiatan
         </p>
-        <p className="text-sm text-slate-800 leading-relaxed">{jurnal.kegiatan}</p>
+        <p className="text-sm text-slate-800 leading-relaxed">
+          {jurnal.kegiatan}
+        </p>
         <p className="text-xs text-slate-500 pt-1">
-          Kompetensi: <span className="font-medium text-slate-700">{jurnal.kompetensi}</span>
+          Kompetensi:{" "}
+          <span className="font-medium text-slate-700">
+            {jurnal.kompetensi}
+          </span>
         </p>
       </div>
 
@@ -57,15 +65,20 @@ export function TinjauJurnalPanel({
         <div
           className={`rounded-xl px-4 py-2.5 text-xs font-medium ${
             state.success
-              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-              : 'bg-red-50 text-red-700 border border-red-200'
+              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+              : "bg-red-50 text-red-700 border border-red-200"
           }`}
         >
           {state.message}
         </div>
       )}
 
-      <form action={formAction} key={jurnal.id} className="space-y-4" noValidate>
+      <form
+        action={formAction}
+        key={jurnal.id}
+        className="space-y-4"
+        noValidate
+      >
         <input type="hidden" name="jurnal_id" value={jurnal.id} />
 
         <div className="space-y-1.5">
@@ -79,16 +92,18 @@ export function TinjauJurnalPanel({
             id="catatan"
             name="catatan"
             rows={3}
-            defaultValue={state.values?.catatan ?? jurnal.catatan ?? ''}
+            defaultValue={state.values?.catatan ?? jurnal.catatan ?? ""}
             placeholder="Tulis arahan perbaikan untuk siswa..."
             className={`w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
               state.errors?.catatan
-                ? 'border-red-400 focus:ring-red-200'
-                : 'border-border-subtle focus:border-primary focus:ring-primary/20'
+                ? "border-red-400 focus:ring-red-200"
+                : "border-border-subtle focus:border-primary focus:ring-primary/20"
             }`}
           />
           {state.errors?.catatan ? (
-            <p className="text-xs font-medium text-red-600">{state.errors.catatan}</p>
+            <p className="text-xs font-medium text-red-600">
+              {state.errors.catatan}
+            </p>
           ) : (
             <p className="text-[11px] text-slate-500">
               Wajib diisi saat revisi, minimal 5 karakter.

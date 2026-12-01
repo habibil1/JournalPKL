@@ -1,22 +1,22 @@
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { getAdminSession } from '@/lib/session';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getAdminSession } from "@/lib/session";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import type {
   Jurnal,
   JurnalDenganSiswa,
   RekapSiswa,
   SiswaTanpaKode,
   StatusJurnal,
-} from '@/lib/types';
-import { formatTanggalIndonesia, getTodayJakarta } from '@/lib/validation';
-import { AdminShell } from '@/components/AdminShell';
-import { StatusBadge } from '@/components/StatusBadge';
-import { TinjauJurnalPanel } from '@/components/TinjauJurnalPanel';
+} from "@/lib/types";
+import { formatTanggalIndonesia, getTodayJakarta } from "@/lib/validation";
+import { AdminShell } from "@/components/AdminShell";
+import { StatusBadge } from "@/components/Status";
+import { TinjauJurnalPanel } from "@/components/TinjauJurnalPanel";
 
-export const dynamic = 'force-dynamic';
+type FilterStatus = "semua" | StatusJurnal;
 
-type FilterStatus = 'semua' | StatusJurnal;
+export const instant = false;
 
 export default async function AdminDashboardPage({
   searchParams,
@@ -25,22 +25,24 @@ export default async function AdminDashboardPage({
 }) {
   const isAdmin = await getAdminSession();
   if (!isAdmin) {
-    redirect('/login');
+    redirect("/login");
   }
 
   const supabase = getSupabaseAdmin();
 
   const [{ data: siswaRows }, { data: jurnalRows }] = await Promise.all([
     supabase
-      .from('siswa')
-      .select('id, nama, kelas, tempat_pkl, pembimbing')
-      .order('nama', { ascending: true })
+      .from("siswa")
+      .select("id, nama, kelas, tempat_pkl, pembimbing")
+      .order("nama", { ascending: true })
       .returns<SiswaTanpaKode[]>(),
     supabase
-      .from('jurnal')
-      .select('id, siswa_id, tanggal, kegiatan, kompetensi, durasi_jam, status, catatan, dibuat')
-      .order('tanggal', { ascending: false })
-      .order('id', { ascending: false })
+      .from("jurnal")
+      .select(
+        "id, siswa_id, tanggal, kegiatan, kompetensi, durasi_jam, status, catatan, dibuat",
+      )
+      .order("tanggal", { ascending: false })
+      .order("id", { ascending: false })
       .returns<Jurnal[]>(),
   ]);
 
@@ -69,36 +71,43 @@ export default async function AdminDashboardPage({
       tempat_pkl: s.tempat_pkl,
       jumlah_jurnal: milik.length,
       total_jam: milik.reduce((acc, item) => acc + item.durasi_jam, 0),
-      menunggu: milik.filter((item) => item.status === 'diajukan').length,
+      menunggu: milik.filter((item) => item.status === "diajukan").length,
     };
   });
 
   const totalSiswa = siswaList.length;
   const totalJurnal = jurnalList.length;
-  const totalDurasi = jurnalList.reduce((acc, item) => acc + item.durasi_jam, 0);
-  const totalMenunggu = jurnalList.filter((j) => j.status === 'diajukan').length;
+  const totalDurasi = jurnalList.reduce(
+    (acc, item) => acc + item.durasi_jam,
+    0,
+  );
+  const totalMenunggu = jurnalList.filter(
+    (j) => j.status === "diajukan",
+  ).length;
 
   const params = await searchParams;
-  const rawStatus = typeof params.status === 'string' ? params.status : 'semua';
+  const rawStatus = typeof params.status === "string" ? params.status : "semua";
   const activeStatus: FilterStatus =
-    rawStatus === 'diajukan' || rawStatus === 'disetujui' || rawStatus === 'revisi'
+    rawStatus === "diajukan" ||
+    rawStatus === "disetujui" ||
+    rawStatus === "revisi"
       ? rawStatus
-      : 'semua';
+      : "semua";
 
-  const rawSiswa = typeof params.siswa === 'string' ? params.siswa : 'semua';
+  const rawSiswa = typeof params.siswa === "string" ? params.siswa : "semua";
   const activeSiswaId =
-    rawSiswa !== 'semua' && Number.isInteger(Number(rawSiswa))
+    rawSiswa !== "semua" && Number.isInteger(Number(rawSiswa))
       ? Number(rawSiswa)
       : null;
 
   const filteredJurnal = jurnalDenganSiswa.filter((j) => {
-    const matchStatus = activeStatus === 'semua' || j.status === activeStatus;
+    const matchStatus = activeStatus === "semua" || j.status === activeStatus;
     const matchSiswa = activeSiswaId === null || j.siswa_id === activeSiswaId;
     return matchStatus && matchSiswa;
   });
 
   const selectedJurnalId =
-    typeof params.jurnal === 'string' && Number.isInteger(Number(params.jurnal))
+    typeof params.jurnal === "string" && Number.isInteger(Number(params.jurnal))
       ? Number(params.jurnal)
       : null;
 
@@ -109,13 +118,13 @@ export default async function AdminDashboardPage({
 
   const buildSelectHref = (jurnalId: number) => {
     const query = new URLSearchParams();
-    if (activeSiswaId !== null) query.set('siswa', String(activeSiswaId));
-    if (activeStatus !== 'semua') query.set('status', activeStatus);
-    query.set('jurnal', String(jurnalId));
+    if (activeSiswaId !== null) query.set("siswa", String(activeSiswaId));
+    if (activeStatus !== "semua") query.set("status", activeStatus);
+    query.set("jurnal", String(jurnalId));
     return `/admin?${query.toString()}`;
   };
 
-  const todayStr = formatTanggalIndonesia(getTodayJakarta(), 'weekday');
+  const todayStr = formatTanggalIndonesia(getTodayJakarta(), "weekday");
 
   return (
     <AdminShell activeNav="dashboard" breadcrumb="Dashboard">
@@ -136,31 +145,45 @@ export default async function AdminDashboardPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium text-slate-500">Siswa aktif</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{totalSiswa}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {totalSiswa}
+              </span>
               <span className="text-xs text-slate-500">siswa</span>
             </div>
           </div>
 
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium text-slate-500">Jurnal terkumpul</p>
+            <p className="text-xs font-medium text-slate-500">
+              Jurnal terkumpul
+            </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{totalJurnal}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {totalJurnal}
+              </span>
               <span className="text-xs text-slate-500">jurnal</span>
             </div>
           </div>
 
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-            <p className="text-xs font-medium text-slate-500">Total durasi PKL</p>
+            <p className="text-xs font-medium text-slate-500">
+              Total durasi PKL
+            </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{totalDurasi}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {totalDurasi}
+              </span>
               <span className="text-xs text-slate-500">jam</span>
             </div>
           </div>
 
           <div className="rounded-2xl border border-border-subtle bg-accent-soft/75 p-5">
-            <p className="text-xs font-medium text-primary">Menunggu tinjauan</p>
+            <p className="text-xs font-medium text-primary">
+              Menunggu tinjauan
+            </p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-primary">{totalMenunggu}</span>
+              <span className="text-3xl font-bold text-primary">
+                {totalMenunggu}
+              </span>
               <span className="text-xs text-primary/80">jurnal diajukan</span>
             </div>
           </div>
@@ -168,8 +191,12 @@ export default async function AdminDashboardPage({
 
         <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden">
           <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">Rekap per siswa</h2>
-            <span className="text-xs text-slate-500">{totalSiswa} siswa terdaftar</span>
+            <h2 className="text-base font-bold text-slate-900">
+              Rekap per siswa
+            </h2>
+            <span className="text-xs text-slate-500">
+              {totalSiswa} siswa terdaftar
+            </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -186,12 +213,24 @@ export default async function AdminDashboardPage({
               <tbody className="divide-y divide-border-subtle">
                 {rekapList.map((r) => (
                   <tr key={r.id} className="hover:bg-background/60">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{r.nama}</td>
-                    <td className="px-5 py-3 text-xs text-slate-600">{r.kelas}</td>
-                    <td className="px-5 py-3 text-xs text-slate-600">{r.tempat_pkl}</td>
-                    <td className="px-5 py-3 text-xs text-slate-700">{r.jumlah_jurnal}</td>
-                    <td className="px-5 py-3 text-xs text-slate-700">{r.total_jam} jam</td>
-                    <td className="px-5 py-3 text-xs text-slate-700">{r.menunggu} jurnal</td>
+                    <td className="px-5 py-3 font-semibold text-slate-900">
+                      {r.nama}
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-600">
+                      {r.kelas}
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-600">
+                      {r.tempat_pkl}
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-700">
+                      {r.jumlah_jurnal}
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-700">
+                      {r.total_jam} jam
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-700">
+                      {r.menunggu} jurnal
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -202,12 +241,20 @@ export default async function AdminDashboardPage({
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <div className="lg:col-span-7 rounded-2xl border border-border-subtle bg-surface overflow-hidden">
             <div className="p-5 border-b border-border-subtle space-y-3">
-              <h2 className="text-base font-bold text-slate-900">Jurnal siswa</h2>
+              <h2 className="text-base font-bold text-slate-900">
+                Jurnal siswa
+              </h2>
 
-              <form method="GET" action="/admin" className="flex flex-wrap gap-2">
+              <form
+                method="GET"
+                action="/admin"
+                className="flex flex-wrap gap-2"
+              >
                 <select
                   name="siswa"
-                  defaultValue={activeSiswaId !== null ? String(activeSiswaId) : 'semua'}
+                  defaultValue={
+                    activeSiswaId !== null ? String(activeSiswaId) : "semua"
+                  }
                   className="rounded-xl border border-border-subtle bg-background px-3 py-2 text-xs font-medium text-slate-700 focus:border-primary focus:outline-none"
                 >
                   <option value="semua">Semua siswa</option>
@@ -252,8 +299,8 @@ export default async function AdminDashboardPage({
                       href={buildSelectHref(item.id)}
                       className={`block px-5 py-4 transition-colors ${
                         isSelected
-                          ? 'bg-accent-soft/75'
-                          : 'hover:bg-background/70'
+                          ? "bg-accent-soft/75"
+                          : "hover:bg-background/70"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -268,7 +315,8 @@ export default async function AdminDashboardPage({
                         <div className="shrink-0 text-right space-y-1">
                           <StatusBadge status={item.status} />
                           <p className="text-[11px] text-slate-500">
-                            {formatTanggalIndonesia(item.tanggal, 'short')} • {item.durasi_jam} jam
+                            {formatTanggalIndonesia(item.tanggal, "short")} •{" "}
+                            {item.durasi_jam} jam
                           </p>
                         </div>
                       </div>

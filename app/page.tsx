@@ -1,22 +1,24 @@
-import Link from 'next/link';
-import { ArrowRight, BookOpen, Check, Clock } from 'lucide-react';
-import { StatusBadge } from '@/components/StatusBadge';
+import Link from "next/link";
+import { ArrowRight, BookOpen, Check, Clock } from "lucide-react";
+import { StatusBadge } from "@/components/Status";
 
 const LANGKAH_KERJA = [
   {
-    nomor: '01',
-    judul: 'Masuk dengan kode siswa',
-    deskripsi: 'Gunakan kode pribadi yang diberikan oleh guru pembimbing.',
+    nomor: "01",
+    judul: "Masuk dengan kode siswa",
+    deskripsi: "Gunakan kode pribadi yang diberikan oleh guru pembimbing.",
   },
   {
-    nomor: '02',
-    judul: 'Ceritakan kegiatanmu',
-    deskripsi: 'Tulis kegiatan, kompetensi yang dipelajari, dan durasi PKL setiap hari.',
+    nomor: "02",
+    judul: "Ceritakan kegiatanmu",
+    deskripsi:
+      "Tulis kegiatan, kompetensi yang dipelajari, dan durasi PKL setiap hari.",
   },
   {
-    nomor: '03',
-    judul: 'Dapatkan arahan',
-    deskripsi: 'Pembimbing meninjau jurnal dan memberi persetujuan atau catatan revisi.',
+    nomor: "03",
+    judul: "Dapatkan arahan",
+    deskripsi:
+      "Pembimbing meninjau jurnal dan memberi persetujuan atau catatan revisi.",
   },
 ];
 
@@ -30,18 +32,30 @@ export default function BerandaPage() {
               <BookOpen className="h-4.5 w-4.5" />
             </span>
             <span className="text-lg font-bold tracking-tight text-foreground">
-              jurnal <span className="text-xs font-semibold uppercase tracking-wider text-primary">PKL</span>
+              jurnal{" "}
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                PKL
+              </span>
             </span>
           </Link>
 
           <nav className="flex items-center gap-4 sm:gap-6 text-sm font-medium text-slate-600">
-            <Link href="/" className="hidden sm:inline text-primary font-semibold">
+            <Link
+              href="/"
+              className="hidden sm:inline text-primary font-semibold"
+            >
               Beranda
             </Link>
-            <Link href="#cara-kerja" className="hidden sm:inline hover:text-primary transition-colors">
+            <Link
+              href="#cara-kerja"
+              className="hidden sm:inline hover:text-primary transition-colors"
+            >
               Cara kerja
             </Link>
-            <Link href="/login" className="hover:text-primary transition-colors">
+            <Link
+              href="/login"
+              className="hover:text-primary transition-colors"
+            >
               Masuk admin
             </Link>
             <Link
@@ -108,8 +122,12 @@ export default function BerandaPage() {
 
               <div className="rounded-2xl border border-border-subtle bg-surface p-5 shadow-xs space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Jurnal saya</h2>
-                  <p className="text-xs text-slate-500">Selasa, 24 November 2026</p>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Jurnal saya
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Selasa, 24 November 2026
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-background px-4 py-3">
@@ -117,7 +135,9 @@ export default function BerandaPage() {
                     <Clock className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-xs text-slate-500">Total waktu belajar</p>
+                    <p className="text-xs text-slate-500">
+                      Total waktu belajar
+                    </p>
                     <p className="text-xl font-bold text-slate-900">84 jam</p>
                   </div>
                 </div>
@@ -128,7 +148,9 @@ export default function BerandaPage() {
                       <p className="truncate text-sm font-medium text-slate-800">
                         Membangun halaman dashboard
                       </p>
-                      <p className="text-xs text-slate-500">24 Nov 2026 • 7 jam</p>
+                      <p className="text-xs text-slate-500">
+                        24 Nov 2026 • 7 jam
+                      </p>
                     </div>
                     <StatusBadge status="disetujui" />
                   </div>
@@ -138,7 +160,9 @@ export default function BerandaPage() {
                       <p className="truncate text-sm font-medium text-slate-800">
                         Mendesain struktur database
                       </p>
-                      <p className="text-xs text-slate-500">23 Nov 2026 • 7 jam</p>
+                      <p className="text-xs text-slate-500">
+                        23 Nov 2026 • 7 jam
+                      </p>
                     </div>
                     <StatusBadge status="disetujui" />
                   </div>

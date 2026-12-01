@@ -10,6 +10,8 @@ const ALUR_SISWA = [
   { nomor: '03', teks: 'Baca masukan dari pembimbing' },
 ];
 
+export const instant = false;
+
 export default async function MasukPage() {
   const siswaId = await getStudentSession();
   if (siswaId) {

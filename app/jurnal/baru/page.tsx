@@ -6,7 +6,7 @@ import { getMinDateJakarta, getTodayJakarta } from '@/lib/validation';
 import { StudentShell } from '@/components/StudentShell';
 import { JurnalForm } from '@/components/JurnalForm';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 
 export default async function TulisJurnalBaruPage() {
   const siswaId = await getStudentSession();

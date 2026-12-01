@@ -8,7 +8,7 @@ import { CopyKodeButton } from '@/components/CopyKodeButton';
 import { TambahSiswaForm } from '@/components/TambahSiswaForm';
 import { hapusSiswa } from './actions';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 
 export default async function KelolaSiswaPage({
   searchParams,

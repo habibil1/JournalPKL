@@ -1,16 +1,16 @@
-import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { ArrowRight, Plus, Search } from 'lucide-react';
-import { getStudentSession } from '@/lib/session';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { formatTanggalIndonesia, getTodayJakarta } from '@/lib/validation';
-import type { Jurnal, SiswaTanpaKode, StatusJurnal } from '@/lib/types';
-import { StudentShell } from '@/components/StudentShell';
-import { StatusBadge } from '@/components/StatusBadge';
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowRight, Plus, Search } from "lucide-react";
+import { getStudentSession } from "@/lib/session";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { formatTanggalIndonesia, getTodayJakarta } from "@/lib/validation";
+import type { Jurnal, SiswaTanpaKode, StatusJurnal } from "@/lib/types";
+import { StudentShell } from "@/components/StudentShell";
+import { StatusBadge } from "@/components/Status";
 
-export const dynamic = 'force-dynamic';
+type FilterStatus = "semua" | StatusJurnal;
 
-type FilterStatus = 'semua' | StatusJurnal;
+export const instant = false;
 
 export default async function JurnalSayaPage({
   searchParams,
@@ -19,48 +19,60 @@ export default async function JurnalSayaPage({
 }) {
   const siswaId = await getStudentSession();
   if (!siswaId) {
-    redirect('/masuk');
+    redirect("/masuk");
   }
 
   const supabase = getSupabaseAdmin();
 
   const { data: siswa, error: siswaError } = await supabase
-    .from('siswa')
-    .select('id, nama, kelas, tempat_pkl, pembimbing')
-    .eq('id', siswaId)
+    .from("siswa")
+    .select("id, nama, kelas, tempat_pkl, pembimbing")
+    .eq("id", siswaId)
     .maybeSingle<SiswaTanpaKode>();
 
   if (siswaError || !siswa) {
-    redirect('/masuk');
+    redirect("/masuk");
   }
 
   const { data: jurnalList } = await supabase
-    .from('jurnal')
-    .select('id, siswa_id, tanggal, kegiatan, kompetensi, durasi_jam, status, catatan, dibuat')
-    .eq('siswa_id', siswa.id)
-    .order('tanggal', { ascending: false })
+    .from("jurnal")
+    .select(
+      "id, siswa_id, tanggal, kegiatan, kompetensi, durasi_jam, status, catatan, dibuat",
+    )
+    .eq("siswa_id", siswa.id)
+    .order("tanggal", { ascending: false })
     .returns<Jurnal[]>();
 
   const semuaJurnal = jurnalList ?? [];
 
   const totalJurnal = semuaJurnal.length;
-  const totalDurasi = semuaJurnal.reduce((acc, item) => acc + item.durasi_jam, 0);
-  const countDisetujui = semuaJurnal.filter((j) => j.status === 'disetujui').length;
-  const countDiajukan = semuaJurnal.filter((j) => j.status === 'diajukan').length;
-  const jurnalRevisi = semuaJurnal.filter((j) => j.status === 'revisi');
+  const totalDurasi = semuaJurnal.reduce(
+    (acc, item) => acc + item.durasi_jam,
+    0,
+  );
+  const countDisetujui = semuaJurnal.filter(
+    (j) => j.status === "disetujui",
+  ).length;
+  const countDiajukan = semuaJurnal.filter(
+    (j) => j.status === "diajukan",
+  ).length;
+  const jurnalRevisi = semuaJurnal.filter((j) => j.status === "revisi");
   const countRevisi = jurnalRevisi.length;
   const countPerluDitinjau = countDiajukan + countRevisi;
 
   const params = await searchParams;
-  const rawStatus = typeof params.status === 'string' ? params.status : 'semua';
+  const rawStatus = typeof params.status === "string" ? params.status : "semua";
   const activeStatus: FilterStatus =
-    rawStatus === 'diajukan' || rawStatus === 'disetujui' || rawStatus === 'revisi'
+    rawStatus === "diajukan" ||
+    rawStatus === "disetujui" ||
+    rawStatus === "revisi"
       ? rawStatus
-      : 'semua';
-  const searchQuery = typeof params.q === 'string' ? params.q.trim() : '';
+      : "semua";
+  const searchQuery = typeof params.q === "string" ? params.q.trim() : "";
 
   const filteredJurnal = semuaJurnal.filter((item) => {
-    const matchStatus = activeStatus === 'semua' || item.status === activeStatus;
+    const matchStatus =
+      activeStatus === "semua" || item.status === activeStatus;
     const matchQuery =
       !searchQuery ||
       item.kegiatan.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -68,22 +80,25 @@ export default async function JurnalSayaPage({
     return matchStatus && matchQuery;
   });
 
-  const namaDepan = siswa.nama.split(' ')[0] || siswa.nama;
-  const todayStr = formatTanggalIndonesia(getTodayJakarta(), 'weekday').toUpperCase();
+  const namaDepan = siswa.nama.split(" ")[0] || siswa.nama;
+  const todayStr = formatTanggalIndonesia(
+    getTodayJakarta(),
+    "weekday",
+  ).toUpperCase();
 
   const filterTabs: { key: FilterStatus; label: string; count: number }[] = [
-    { key: 'semua', label: 'Semua jurnal', count: totalJurnal },
-    { key: 'diajukan', label: 'Diajukan', count: countDiajukan },
-    { key: 'disetujui', label: 'Disetujui', count: countDisetujui },
-    { key: 'revisi', label: 'Revisi', count: countRevisi },
+    { key: "semua", label: "Semua jurnal", count: totalJurnal },
+    { key: "diajukan", label: "Diajukan", count: countDiajukan },
+    { key: "disetujui", label: "Disetujui", count: countDisetujui },
+    { key: "revisi", label: "Revisi", count: countRevisi },
   ];
 
   const buildFilterHref = (status: FilterStatus) => {
     const query = new URLSearchParams();
-    if (status !== 'semua') query.set('status', status);
-    if (searchQuery) query.set('q', searchQuery);
+    if (status !== "semua") query.set("status", status);
+    if (searchQuery) query.set("q", searchQuery);
     const qs = query.toString();
-    return qs ? `/jurnal?${qs}` : '/jurnal';
+    return qs ? `/jurnal?${qs}` : "/jurnal";
   };
 
   return (
@@ -98,7 +113,8 @@ export default async function JurnalSayaPage({
               Setiap hari, selangkah lebih baik.
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Halo, {namaDepan}. Yuk, simpan cerita dan pembelajaran PKL-mu hari ini.
+              Halo, {namaDepan}. Yuk, simpan cerita dan pembelajaran PKL-mu hari
+              ini.
             </p>
           </div>
 
@@ -115,7 +131,9 @@ export default async function JurnalSayaPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium text-slate-500">Total jurnal</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{totalJurnal}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {totalJurnal}
+              </span>
               <span className="text-xs text-slate-500">jurnal tercatat</span>
             </div>
           </div>
@@ -123,7 +141,9 @@ export default async function JurnalSayaPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium text-slate-500">Total durasi</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{totalDurasi}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {totalDurasi}
+              </span>
               <span className="text-xs text-slate-500">jam pembelajaran</span>
             </div>
           </div>
@@ -131,7 +151,9 @@ export default async function JurnalSayaPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium text-slate-500">Disetujui</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{countDisetujui}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {countDisetujui}
+              </span>
               <span className="text-xs text-slate-500">jurnal disetujui</span>
             </div>
           </div>
@@ -139,7 +161,9 @@ export default async function JurnalSayaPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-5">
             <p className="text-xs font-medium text-slate-500">Perlu ditinjau</p>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-slate-900">{countPerluDitinjau}</span>
+              <span className="text-3xl font-bold text-slate-900">
+                {countPerluDitinjau}
+              </span>
               <span className="text-xs text-slate-500">
                 {countDiajukan} diajukan • {countRevisi} revisi
               </span>
@@ -154,8 +178,9 @@ export default async function JurnalSayaPage({
                 {jurnalRevisi.length} jurnal perlu kamu perbaiki
               </p>
               <p className="text-xs text-amber-800">
-                {formatTanggalIndonesia(jurnalRevisi[0].tanggal, 'short')} •{' '}
-                {jurnalRevisi[0].catatan || 'Silakan perbaiki sesuai arahan pembimbing.'}
+                {formatTanggalIndonesia(jurnalRevisi[0].tanggal, "short")} •{" "}
+                {jurnalRevisi[0].catatan ||
+                  "Silakan perbaiki sesuai arahan pembimbing."}
               </p>
             </div>
             <Link
@@ -171,10 +196,16 @@ export default async function JurnalSayaPage({
         <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden">
           <div className="p-5 border-b border-border-subtle space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-base font-bold text-slate-900">Riwayat jurnal</h2>
+              <h2 className="text-base font-bold text-slate-900">
+                Riwayat jurnal
+              </h2>
 
-              <form method="GET" action="/jurnal" className="flex items-center gap-2">
-                {activeStatus !== 'semua' && (
+              <form
+                method="GET"
+                action="/jurnal"
+                className="flex items-center gap-2"
+              >
+                {activeStatus !== "semua" && (
                   <input type="hidden" name="status" value={activeStatus} />
                 )}
                 <div className="relative">
@@ -205,11 +236,12 @@ export default async function JurnalSayaPage({
                     href={buildFilterHref(tab.key)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                       isActive
-                        ? 'bg-accent-soft text-primary font-semibold'
-                        : 'text-slate-600 hover:bg-background'
+                        ? "bg-accent-soft text-primary font-semibold"
+                        : "text-slate-600 hover:bg-background"
                     }`}
                   >
-                    {tab.label} <span className="ml-1 opacity-75">{tab.count}</span>
+                    {tab.label}{" "}
+                    <span className="ml-1 opacity-75">{tab.count}</span>
                   </Link>
                 );
               })}
@@ -239,16 +271,21 @@ export default async function JurnalSayaPage({
                 </thead>
                 <tbody className="divide-y divide-border-subtle">
                   {filteredJurnal.map((item) => (
-                    <tr key={item.id} className="hover:bg-background/60 transition-colors">
+                    <tr
+                      key={item.id}
+                      className="hover:bg-background/60 transition-colors"
+                    >
                       <td className="px-5 py-4 whitespace-nowrap text-xs font-medium text-slate-600">
-                        {formatTanggalIndonesia(item.tanggal, 'short')}
+                        {formatTanggalIndonesia(item.tanggal, "short")}
                       </td>
                       <td className="px-5 py-4 max-w-md">
                         <p className="font-medium text-slate-900 line-clamp-1">
                           {item.kegiatan}
                         </p>
-                        <p className="text-xs text-slate-500 mt-0.5">{item.kompetensi}</p>
-                        {item.status === 'revisi' && item.catatan && (
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {item.kompetensi}
+                        </p>
+                        {item.status === "revisi" && item.catatan && (
                           <p className="text-xs text-red-700 bg-red-50 rounded-lg px-2.5 py-1.5 mt-2">
                             Catatan pembimbing: {item.catatan}
                           </p>
@@ -264,18 +301,18 @@ export default async function JurnalSayaPage({
                         <Link
                           href={`/jurnal/${item.id}/ubah`}
                           className={`text-xs font-semibold hover:underline ${
-                            item.status === 'revisi'
-                              ? 'text-red-700'
-                              : item.status === 'disetujui'
-                              ? 'text-slate-600'
-                              : 'text-primary'
+                            item.status === "revisi"
+                              ? "text-red-700"
+                              : item.status === "disetujui"
+                                ? "text-slate-600"
+                                : "text-primary"
                           }`}
                         >
-                          {item.status === 'revisi'
-                            ? 'Perbaiki'
-                            : item.status === 'disetujui'
-                            ? 'Lihat jurnal'
-                            : 'Lihat / Ubah'}
+                          {item.status === "revisi"
+                            ? "Perbaiki"
+                            : item.status === "disetujui"
+                              ? "Lihat jurnal"
+                              : "Lihat / Ubah"}
                         </Link>
                       </td>
                     </tr>
@@ -289,7 +326,9 @@ export default async function JurnalSayaPage({
             <span>
               Menampilkan {filteredJurnal.length} dari {totalJurnal} jurnal
             </span>
-            <span>Jurnal yang sudah disetujui terkunci dan tidak dapat diubah.</span>
+            <span>
+              Jurnal yang sudah disetujui terkunci dan tidak dapat diubah.
+            </span>
           </div>
         </div>
       </div>
