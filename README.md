@@ -29,7 +29,7 @@ Aplikasi web bagi murid Praktik Kerja Lapangan (PKL) untuk mencatat kegiatan har
 4. Buat file `.env.local` di akar proyek berisi variabel lingkungan berikut _(tanpa mengunggahnya ke Git)_:
    - `SUPABASE_URL` — URL proyek Supabase.
    - `SUPABASE_SECRET_KEY` — _secret key_ Supabase (`service_role`, khusus server).
-   - `ADMIN_PASSWORD` — akuadminkaumember.
+   - `ADMIN_PASSWORD` — akuadminkaumember1.
    - `SESSION_SECRET` — string acak rahasia untuk menandatangani cookie sesi (`HMAC-SHA256`).
 5. Jalankan server pengembangan:
    ```bash
@@ -96,4 +96,3 @@ npm run build
 - Rafi Ramadhan : `PKL-H2W7F`
 - Sugeng Racing Pratama : `PKL-LRDD`
 - Pertalite Pertamax Bahlil : `PKL-5UMN`
-
