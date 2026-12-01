@@ -4,8 +4,8 @@ Aplikasi web bagi murid Praktik Kerja Lapangan (PKL) untuk mencatat kegiatan har
 
 ## 1. Nama Aplikasi dan Alamat Vercel
 
-- **Nama Aplikasi:** Jurnal PKL
-- **Alamat Vercel:** https://jurnal-pkl-blond.vercel.app/
+- **Nama Aplikasi:** journal PKL
+- **Alamat Vercel:** journal-pkl-1xba.vercel.app
 
 ## 2. Cara Menjalankan di Laptop
 
